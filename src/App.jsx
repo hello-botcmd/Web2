@@ -1,36 +1,529 @@
-import {useEffect,useState} from "react";
-import {AnimatePresence,motion,useScroll,useSpring} from "framer-motion";
-import {ArrowRight,ArrowUpRight,Menu,X,ShieldCheck,LockKeyhole,Coins,Radio,Vote,Headphones,Megaphone,Users,Crown,ChevronDown,Send,Sparkles,Activity} from "lucide-react";
+
+import { useEffect, useState } from "react";
+import { motion, AnimatePresence } from "framer-motion";
+import {
+  ArrowUpRight,
+  ArrowRight,
+  ShieldCheck,
+  Zap,
+  Globe2,
+  MessageCircle,
+  ChevronDown,
+  Menu,
+  X,
+  Layers3,
+  Clock3,
+  Users,
+  Sparkles,
+} from "lucide-react";
 import Lenis from "lenis";
-const COMMUNITY_URL="https://t.me/vlrhelpbot"; // Replace with the real VLR community group URL.
-const SUPPORT_URL="https://t.me/vlrhelpbot";
-const bots=[
-{id:"01",name:"VLR Escrow",handle:"@vlrescrowbot",category:"TRANSACTION PROTOCOL",icon:ShieldCheck,accent:"violet",url:"https://t.me/vlrescrowbot",action:"OPEN ESCROW BOT",description:"Create structured deals with a clearer transaction flow. VLR Escrow supports deal coordination across INR, TON and cryptocurrency workflows.",features:["Create and manage deals","INR and crypto deal workflows","TON payment support","Buyer and seller coordination","Deal status and confirmation flow"],note:"Verify the counterparty, terms and payment details before confirming a deal."},
-{id:"02",name:"VLR OTP",handle:"@vlrotpbot",category:"ACCOUNT & VERIFICATION SERVICES",icon:LockKeyhole,accent:"blue",url:"https://t.me/vlrotpbot",action:"OPEN VLR OTP",description:"Explore available Telegram account services and supported app-verification offerings through the official bot. Use only accounts and verification flows you own or are authorised to access.",features:["Telegram account service information","Supported app verification services","Availability and service details","Direct access through Telegram","Authorised-use guidance"],note:"Never share an OTP, password, recovery code or session key. Only use verification services you are authorised to use."},
-{id:"03",name:"VLR Convert",handle:"@vlrconvbot",category:"CURRENCY INTELLIGENCE",icon:Coins,accent:"cyan",url:"https://t.me/vlrconvbot",action:"OPEN CONVERTER",description:"Convert amounts directly in Telegram. Send an amount and currency in a private chat or group and the bot automatically recognises supported conversion requests.",features:["INR amount conversion","Crypto conversion","ETH to BTC requests","TON and Telegram Stars","Automatic message detection","Private chat and group support"],note:"Conversion values can change with market rates. Check the returned rate before acting."},
-{id:"04",name:"VLR Session",handle:"@vlrsessionbot",category:"SESSION MANAGEMENT",icon:Radio,accent:"violet",url:"https://t.me/vlrsessionbot",action:"OPEN SESSION BOT",description:"A session-management toolkit for Telegram accounts you own or are explicitly authorised to administer.",features:["ZIP session archive support","Raw Telethon and Pyrogram session support","JSON descriptor support","Session string and key workflows","Chat cleaning tools","Account name management","Account age and session checks"],note:"Session files and auth keys grant account access. Never upload credentials unless you trust the service and understand the risks."},
-{id:"05",name:"VLR Vote",handle:"@vlrvotebot",category:"GIVEAWAY & VOTING",icon:Vote,accent:"blue",url:"https://t.me/vlrvotebot",action:"OPEN VOTING BOT",description:"Create giveaway posts, manage participation and run a streamlined voting and winner-selection workflow inside Telegram.",features:["Create new giveaways","Automated giveaway workflows","Voting post system","Winner selection","Manage your giveaways","Transparent participation flow"],note:"Giveaway rules and eligibility should be clearly stated by each host."},
-{id:"06",name:"VLR Help",handle:"@vlrhelpbot",category:"COMMUNITY SUPPORT",icon:Headphones,accent:"cyan",url:"https://t.me/vlrhelpbot",action:"GET VLR SUPPORT",description:"A direct support channel for VLR members. Raise a ticket, explain an issue and communicate with the administration team.",features:["Create support tickets","Contact administrators","Submit an issue","Follow up on support requests","Community assistance"],note:"Do not send passwords, OTPs, recovery codes or private session credentials in support tickets."},
-{id:"07",name:"VLR Ads",handle:"@vlradsbot",category:"ADVERTISEMENT MANAGEMENT",icon:Megaphone,accent:"violet",url:"https://t.me/vlradsbot",action:"OPEN ADS BOT",description:"Manage advertising activity through Telegram accounts you own or are authorised to operate, with scheduling and interval controls.",features:["Add authorised accounts","Manage advertising campaigns","Group-based campaign workflows","Configurable time intervals","Connectivity monitoring","Campaign management"],note:"Use advertising tools only where you have permission and comply with each group's rules."}
+import "./index.css";
+
+const COMMUNITY_URL = ""; // Add your actual Telegram community link
+
+const bots = [
+  {
+    number: "01",
+    name: "VLR Escrow",
+    handle: "@vlrescrowbot",
+    url: "https://t.me/vlrescrowbot",
+    category: "DEAL PROTECTION",
+    description:
+      "A structured escrow experience for digital deals. Coordinate buyers and sellers with support for INR, crypto and TON transactions.",
+    features: ["INR deals", "Crypto & TON", "Buyer / seller workflow"],
+  },
+  {
+    number: "02",
+    name: "VLR OTP",
+    handle: "@vlrotpbot",
+    url: "https://t.me/vlrotpbot",
+    category: "VERIFICATION SERVICES",
+    description:
+      "Account and OTP services for legitimate verification workflows and authorised account use.",
+    features: ["OTP services", "Account services", "Telegram integration"],
+  },
+  {
+    number: "03",
+    name: "VLR Convert",
+    handle: "@vlrconvbot",
+    url: "https://t.me/vlrconvbot",
+    category: "CURRENCY CONVERSION",
+    description:
+      "Currency conversion directly inside Telegram. Send a conversion request and let the bot identify what you mean.",
+    features: ["Automatic detection", "Group support", "Crypto conversions"],
+  },
+  {
+    number: "04",
+    name: "VLR Session",
+    handle: "@vlrsessionbot",
+    url: "https://t.me/vlrsessionbot",
+    category: "SESSION MANAGEMENT",
+    description:
+      "A toolkit for managing your own authorised Telegram sessions and account data.",
+    features: ["Session archives", "Account information", "Session organisation"],
+  },
+  {
+    number: "05",
+    name: "VLR Vote",
+    handle: "@vlrvotebot",
+    url: "https://t.me/vlrvotebot",
+    category: "GIVEAWAY SYSTEM",
+    description:
+      "Create giveaway voting posts, manage giveaways and organise winner selection.",
+    features: ["New giveaways", "Giveaway management", "Winner selection"],
+  },
+  {
+    number: "06",
+    name: "VLR Help",
+    handle: "@vlrhelpbot",
+    url: "https://t.me/vlrhelpbot",
+    category: "COMMUNITY SUPPORT",
+    description:
+      "A direct support channel for questions, assistance and communication with the VLR team.",
+    features: ["Support tickets", "Admin assistance", "Community help"],
+  },
+  {
+    number: "07",
+    name: "VLR Ads",
+    handle: "@vlradsbot",
+    url: "https://t.me/vlradsbot",
+    category: "AD MANAGEMENT",
+    description:
+      "Manage authorised advertising accounts and campaigns with scheduling and campaign controls.",
+    features: ["Campaign management", "Scheduling", "Account management"],
+  },
 ];
-const faqs=[["What is VLR NETWORK?","VLR NETWORK is a Telegram-focused community bringing together transaction workflows, account services, currency conversion, session tools, giveaways, advertising and member support."],["How do I use a VLR bot?","Choose a service in the directory and use its official Telegram button. The button opens the corresponding bot in Telegram."],["Do I need to connect a crypto wallet?","No. The VLR NETWORK website does not request wallet access or wallet connection."],["How do I contact the administrators?","Open VLR Help and raise a support ticket. The administration team can respond through the support workflow."],["How can I enquire about premium membership?","Use the premium membership enquiry button to contact VLR support for current details and availability."],["How should I protect my account?","Never share OTPs, passwords, recovery codes or session keys. Only manage accounts you own or have explicit permission to administer."]];
-function Orb({small=false}){return <div className={"orb "+(small?"orb-small":"")}><i className="ring ring-a"/><i className="ring ring-b"/><i className="ring ring-c"/><i className="sat sat-a"/><i className="sat sat-b"/><div className="orb-core">VLR</div></div>}
-function Label({n,children}){return <div className="label"><b>{n}</b><i/>{children}</div>}
-function CTA({href,children}){return <a className="cta" href={href} target="_blank" rel="noreferrer">{children}<ArrowUpRight size={17}/></a>}
-export default function App(){
-const[active,setActive]=useState(0),[faq,setFaq]=useState(0),[menu,setMenu]=useState(false);const{scrollYProgress}=useScroll();const progress=useSpring(scrollYProgress,{stiffness:100,damping:30});
-useEffect(()=>{const lenis=new Lenis({duration:1.1,smoothWheel:true,touchMultiplier:1.2});let id;const raf=t=>{lenis.raf(t);id=requestAnimationFrame(raf)};id=requestAnimationFrame(raf);return()=>{cancelAnimationFrame(id);lenis.destroy()}},[]);
-const bot=bots[active],Icon=bot.icon,nav=[["About","#about"],["Services","#services"],["Community","#community"],["Admins","#administration"],["Premium","#premium"],["FAQ","#faq"]];
-return <div className="app"><motion.div className="progress" style={{scaleX:progress}}/><header className="nav"><a className="brand" href="#home"><span className="brand-orb">V</span><span><b>VLR</b><small>NETWORK</small></span></a><nav className={menu?"links open":"links"}>{nav.map(([t,h])=><a key={h} href={h} onClick={()=>setMenu(false)}>{t}</a>)}<a className="mobile-only" href={SUPPORT_URL}>CONTACT VLR ↗</a></nav><div className="nav-end"><span className="online"><i/> NETWORK ACTIVE</span><CTA href={COMMUNITY_URL}>JOIN VLR</CTA></div><button className="hamb" onClick={()=>setMenu(!menu)} aria-label="Toggle menu">{menu?<X/>:<Menu/>}</button></header>
-<main>
-<section className="hero" id="home"><div className="hero-glow"/><div className="hero-copy"><div className="eyebrow"><i/> INDEPENDENT DIGITAL COMMUNITY <b/> EST. VLR</div><motion.h1 initial={{opacity:0,y:35}} animate={{opacity:1,y:0}} transition={{duration:1}}>BEYOND<br/><em>THE</em> ORDINARY<span>.</span></motion.h1><motion.p initial={{opacity:0,y:18}} animate={{opacity:1,y:0}} transition={{delay:.25}}>A connected Telegram ecosystem.<br/>Built around digital services, community<br className="desktop"/> and the next generation of online interaction.</motion.p><div className="hero-actions"><CTA href={COMMUNITY_URL}>ENTER VLR NETWORK</CTA><a className="text-link" href="#services">EXPLORE SERVICES <ArrowRight size={16}/></a></div><div className="hero-foot"><span>TELEGRAM-NATIVE ECOSYSTEM</span><span>07 OFFICIAL SERVICES</span></div></div><motion.div className="hero-visual" initial={{opacity:0,scale:.8}} animate={{opacity:1,scale:1}} transition={{duration:1.4}}><div className="orb-halo"/><Orb/><div className="orb-label top">VLR / 001 <b>NETWORK CORE</b></div><div className="orb-label bottom">CONNECTED BY DESIGN <b>◈</b></div></motion.div><div className="hero-bottom"><span>01 — THE NETWORK</span><a href="#about">SCROLL TO EXPLORE ↓</a></div></section>
-<div className="marquee"><div>{Array.from({length:4},(_,i)=><span key={i}>VLR NETWORK　✳　DIGITAL SERVICES　✳　COMMUNITY FIRST　✳　BUILT FOR CONNECTION　✳　</span>)}</div></div>
-<section className="section" id="about"><Label n="01">THE VLR IDENTITY</Label><div className="split"><h2>ONE NETWORK.<br/><span>SEVEN</span><br/>POSSIBILITIES.</h2><div className="copy"><p className="lead">VLR is more than a collection of Telegram bots. It is a connected ecosystem of digital services designed to bring utility, accessibility and community together.</p><p>From escrow workflows and currency conversion to session management, giveaways and community support — every service has its own place within the VLR network.</p><a className="under" href="#services">EXPLORE THE ECOSYSTEM ↗</a></div></div><div className="stats"><div><b>07</b><span>TELEGRAM SERVICES</span></div><div><b>01</b><span>CONNECTED ECOSYSTEM</span></div><div><b>24/7</b><span>DIGITAL ACCESS</span></div></div></section>
-<section className="section services" id="services"><Label n="02">THE VLR ECOSYSTEM</Label><div className="heading-row"><h2>PURPOSE BUILT.<br/><span>CONNECTED.</span></h2><p>Seven specialised services.<br/>One connected network.</p></div><div className="console"><aside className="directory"><div className="dir-head">SERVICE DIRECTORY <span>07 MODULES</span></div>{bots.map((b,i)=>{const I=b.icon;return <button key={b.id} className={active===i?"bot-tab selected":"bot-tab"} onClick={()=>setActive(i)}><small>{b.id}</small><I size={18}/><b>{b.name}</b><ArrowUpRight size={15}/></button>})}<div className="dir-foot">VLR / SYSTEM DIRECTORY <span>2027</span></div></aside><AnimatePresence mode="wait"><motion.article className={"detail "+bot.accent} key={bot.id} initial={{opacity:0,x:20,filter:"blur(6px)"}} animate={{opacity:1,x:0,filter:"blur(0)"}} exit={{opacity:0,x:-12}} transition={{duration:.35}}><div className="detail-head">ACTIVE SERVICE / {bot.id}<span><i/> OFFICIAL TELEGRAM LINK</span></div><div className="detail-main"><div className="detail-visual"><div className="visual-halo"/><div className="visual-ring a"/><div className="visual-ring b"/><div className="visual-ring c"/><div className="visual-icon"><Icon size={48}/></div><small>VLR / {bot.id}</small></div><div className="detail-copy"><small className="category">{bot.category}</small><h3>{bot.name}</h3><span className="handle">{bot.handle}</span><p>{bot.description}</p><div className="feature-title">SERVICE CAPABILITIES</div><ul>{bot.features.map(f=><li key={f}><i>✳</i>{f}</li>)}</ul><div className="safety"><ShieldCheck size={16}/>{bot.note}</div><CTA href={bot.url}>{bot.action}</CTA></div></div><div className="detail-foot">VLR NETWORK / SERVICE NODE <span>OFFICIAL DESTINATION ↗</span></div></motion.article></AnimatePresence></div><p className="hint"><Sparkles size={15}/> Select a service to view its functions and open its official Telegram bot.</p></section>
-<section className="section" id="community"><Label n="03">THE COMMUNITY</Label><div className="split"><div><h2>MORE THAN<br/><span>A PLATFORM.</span><br/>A COMMUNITY.</h2><p className="body-copy">Bring members, operators and digital enthusiasts into one connected environment. Join the conversation and stay close to the VLR ecosystem.</p><CTA href={COMMUNITY_URL}>JOIN VLR COMMUNITY</CTA></div><div className="community-art"><Orb small/><div>VLR COMMUNITY <b>CONNECTED / 001</b></div></div></div><div className="community-stats"><div><Users/> COMMUNITY <b>MEMBERS & OPERATORS</b></div><div><ShieldCheck/> SUPPORT <b>VLR HELP DESK</b></div><div><Activity/> ACCESS <b>TELEGRAM-NATIVE</b></div></div></section>
-<section className="section" id="administration"><Label n="04">PEOPLE BEHIND VLR</Label><div className="split"><div><h2>THE PEOPLE<br/><span>BEHIND THE</span><br/>NETWORK.</h2><p className="body-copy">Need help, have a question or want to reach the VLR team? Contact the official support channel and ask to be connected with the appropriate administrator.</p><CTA href={SUPPORT_URL}>CONTACT ADMINISTRATION</CTA></div><div className="admin-card"><small>VLR / ADMINISTRATION <span>OFFICIAL SUPPORT</span></small><div className="admin-seal"><ShieldCheck size={48}/></div><h3>VLR ADMINISTRATION</h3><p>Community guidance, support and official enquiries.</p><div className="admin-contact">SUPPORT CONTACT <b>@vlrhelpbot</b></div><a href={SUPPORT_URL} target="_blank" rel="noreferrer">CONNECT WITH ADMIN ↗</a></div></div><p className="fine">Individual administrator names and roles can be added once confirmed by the VLR team.</p></section>
-<section className="section announcements" id="announcements"><Label n="05">NETWORK UPDATES</Label><div className="split"><h2>THE LATEST<br/><span>FROM VLR.</span></h2><div className="updates">{[["01 / SERVICES","Explore the VLR service ecosystem","Discover the official Telegram tools and choose the service that fits your needs.","#services"],["02 / SUPPORT","Need assistance?","Open a support ticket and contact the VLR administration team.","https://t.me/vlrhelpbot"],["03 / COMMUNITY","Stay connected with VLR","Use official VLR channels for community updates and service information.","https://t.me/vlrhelpbot"]].map(([tag,title,desc,url])=><div className="update" key={tag}><small>{tag}</small><div><h3>{title}</h3><p>{desc}</p></div><a href={url} target={url.startsWith("http")?"_blank":undefined} rel="noreferrer"><ArrowUpRight/></a></div>)}</div></div></section>
-<section className="section premium" id="premium"><Label n="06">VLR PREMIUM</Label><div className="split"><div><small className="premium-tag"><Crown size={16}/> EXCLUSIVE COMMUNITY ACCESS</small><h2>STEP INTO<br/><span>VLR PREMIUM.</span></h2><p className="body-copy">An elevated membership space within the VLR ecosystem. Contact the team to learn about current premium access, benefits and availability.</p><CTA href={SUPPORT_URL}>ENQUIRE ABOUT MEMBERSHIP</CTA></div><div className="premium-art"><Orb small/><div className="crown"><Crown size={35}/><b>VLR</b><small>PREMIUM</small></div></div></div></section>
-<section className="section" id="faq"><Label n="07">FREQUENTLY ASKED</Label><div className="split"><h2>QUESTIONS<br/><span>ANSWERED.</span></h2><div className="faq-list">{faqs.map(([q,a],i)=><div className="faq-item" key={q}><button onClick={()=>setFaq(faq===i?-1:i)}>{q}<ChevronDown size={18}/></button><AnimatePresence initial={false}>{faq===i&&<motion.p initial={{height:0,opacity:0}} animate={{height:"auto",opacity:1}} exit={{height:0,opacity:0}}>{a}</motion.p>}</AnimatePresence></div>)}</div></div></section>
-<section className="section contact" id="contact"><Label n="08">GET IN TOUCH</Label><div className="contact-copy"><small>YOUR CONNECTION STARTS HERE</small><h2>LET'S<br/><em>CONNECT.</em></h2><p>Questions, assistance or community enquiries? The VLR support team is one message away.</p><CTA href={SUPPORT_URL}>TALK TO VLR SUPPORT</CTA></div></section>
-</main><footer><div className="footer-main"><a className="brand" href="#home"><span className="brand-orb">V</span><span><b>VLR</b><small>NETWORK</small></span></a><p>A connected ecosystem.<br/>One network. VLR.</p><div className="footer-links"><a href="#about">ABOUT</a><a href="#services">SERVICES</a><a href="#administration">ADMINISTRATION</a><a href="#premium">PREMIUM</a><a href="#faq">FAQ</a></div><a className="support-link" href={SUPPORT_URL} target="_blank" rel="noreferrer"><Send size={15}/> TELEGRAM SUPPORT</a></div><div className="footer-bottom">© 2027 VLR NETWORK. ALL RIGHTS RESERVED.<span>DESIGNED FOR THE VLR ECOSYSTEM.</span><a href="#home">BACK TO TOP ↑</a></div></footer></div>}
+
+const faqs = [
+  {
+    q: "What is VLR NETWORK?",
+    a: "VLR NETWORK is a Telegram-focused digital community bringing together specialised bots, services and community support.",
+  },
+  {
+    q: "How do I use the VLR bots?",
+    a: "Choose a service from the services section and open its official Telegram bot. Each bot has its own features and instructions.",
+  },
+  {
+    q: "Where can I get support?",
+    a: "Open VLR Help on Telegram to reach the support workflow.",
+  },
+  {
+    q: "Are session files safe to share?",
+    a: "Session files and authentication keys are highly sensitive. Only manage accounts you own or are authorised to manage, and never share credentials with untrusted parties.",
+  },
+];
+
+function OrbitalMark() {
+  return (
+    <div className="orbital-mark" aria-label="VLR logo">
+      <div className="orbit orbit-one" />
+      <div className="orbit orbit-two" />
+      <div className="orbit orbit-three" />
+      <div className="orbital-core">
+        <span>VLR</span>
+      </div>
+      <div className="orbit-point point-one" />
+      <div className="orbit-point point-two" />
+    </div>
+  );
+}
+
+function Reveal({ children, delay = 0, className = "" }) {
+  return (
+    <motion.div
+      className={className}
+      initial={{ opacity: 0, y: 35 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, amount: 0.15 }}
+      transition={{ duration: 0.8, delay, ease: [0.22, 1, 0.36, 1] }}
+    >
+      {children}
+    </motion.div>
+  );
+}
+
+export default function App() {
+  const [selected, setSelected] = useState(0);
+  const [openFaq, setOpenFaq] = useState(0);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const activeBot = bots[selected];
+
+  useEffect(() => {
+    const lenis = new Lenis({ duration: 1.15, smoothWheel: true });
+
+    let frame;
+    const raf = (time) => {
+      lenis.raf(time);
+      frame = requestAnimationFrame(raf);
+    };
+
+    frame = requestAnimationFrame(raf);
+
+    return () => {
+      cancelAnimationFrame(frame);
+      lenis.destroy();
+    };
+  }, []);
+
+  const joinUrl = COMMUNITY_URL || "https://t.me/vlrhelpbot";
+
+  const navLinks = [
+    ["About", "#about"],
+    ["Services", "#services"],
+    ["Community", "#community"],
+    ["Premium", "#premium"],
+  ];
+
+  return (
+    <main>
+      {/* NAVIGATION */}
+      <header className="site-nav">
+        <a href="#home" className="brand">
+          <span className="brand-symbol">V</span>
+          <span>VLR<span className="brand-light"> NETWORK</span></span>
+        </a>
+
+        <nav className={menuOpen ? "nav-links nav-open" : "nav-links"}>
+          {navLinks.map(([label, href]) => (
+            <a key={label} href={href} onClick={() => setMenuOpen(false)}>
+              {label}
+            </a>
+          ))}
+        </nav>
+
+        <a className="nav-cta" href={joinUrl} target="_blank" rel="noreferrer">
+          Enter community <ArrowUpRight size={15} />
+        </a>
+
+        <button
+          className="mobile-menu"
+          onClick={() => setMenuOpen(!menuOpen)}
+          aria-label="Toggle navigation"
+        >
+          {menuOpen ? <X /> : <Menu />}
+        </button>
+      </header>
+
+      {/* FULL BLEED HERO */}
+      <section className="hero" id="home">
+        <div className="hero-noise" />
+        <div className="hero-glow hero-glow-left" />
+        <div className="hero-glow hero-glow-right" />
+
+        <div className="hero-topline">
+          <span>INDEPENDENT DIGITAL NETWORK</span>
+          <span className="hero-location">
+            <span className="live-dot" /> BUILT AROUND TELEGRAM
+          </span>
+        </div>
+
+        <div className="hero-content">
+          <div className="hero-title-wrap">
+            <motion.div
+              className="hero-kicker"
+              initial={{ opacity: 0, y: 15 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.2 }}
+            >
+              <span className="kicker-line" />
+              BEYOND THE ORDINARY
+            </motion.div>
+
+            <motion.h1
+              initial={{ opacity: 0, y: 55 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 1, ease: [0.16, 1, 0.3, 1] }}
+            >
+              NOT JUST
+              <br />
+              ANOTHER
+              <br />
+              <span className="hero-outline">NETWORK.</span>
+            </motion.h1>
+          </div>
+
+          <motion.div
+            className="hero-emblem"
+            initial={{ opacity: 0, scale: 0.75, rotate: -25 }}
+            animate={{ opacity: 1, scale: 1, rotate: 0 }}
+            transition={{ duration: 1.5, delay: 0.35 }}
+          >
+            <OrbitalMark />
+          </motion.div>
+
+          <motion.div
+            className="hero-bottom"
+            initial={{ opacity: 0, y: 25 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.8, duration: 0.8 }}
+          >
+            <p>
+              Seven specialised services.
+              <br />
+              One connected digital community.
+            </p>
+
+            <a href="#services" className="hero-discover">
+              <span>DISCOVER VLR</span>
+              <span className="discover-icon"><ArrowDownIcon /></span>
+            </a>
+
+            <span className="hero-index">EST. VLR NETWORK</span>
+          </motion.div>
+        </div>
+
+        <div className="hero-vertical">VLR — DIGITAL ECOSYSTEM</div>
+      </section>
+
+      {/* INTRODUCTION */}
+      <section className="intro-section" id="about">
+        <Reveal>
+          <div className="section-eyebrow">01 / THE NETWORK</div>
+          <div className="intro-layout">
+            <h2>
+              A DIFFERENT
+              <br />
+              KIND OF <span>CONNECTION.</span>
+            </h2>
+            <div className="intro-copy">
+              <p>
+                VLR brings digital tools, Telegram services and people
+                together in one evolving ecosystem.
+              </p>
+              <p className="muted">
+                Built around utility. Connected through community.
+                Designed to make everyday digital interactions simpler.
+              </p>
+              <a href="#community" className="text-link">
+                GET TO KNOW VLR <ArrowUpRight size={17} />
+              </a>
+            </div>
+          </div>
+        </Reveal>
+        <div className="intro-bottom-line">
+          <span>TOOLS THAT CONNECT</span>
+          <span>PEOPLE THAT BUILD</span>
+          <span>ONE NETWORK — VLR</span>
+        </div>
+      </section>
+
+      {/* SERVICES */}
+      <section className="services-section" id="services">
+        <div className="services-heading">
+          <Reveal>
+            <div className="section-eyebrow">02 / THE ECOSYSTEM</div>
+            <h2>
+              SEVEN TOOLS.
+              <br />
+              <span>ONE DIRECTION.</span>
+            </h2>
+          </Reveal>
+          <Reveal delay={0.15}>
+            <p className="services-intro">
+              Purpose-built Telegram utilities, each with its own role
+              inside the VLR ecosystem.
+            </p>
+          </Reveal>
+        </div>
+
+        <div className="service-explorer">
+          <div className="service-list">
+            {bots.map((bot, index) => (
+              <button
+                key={bot.name}
+                className={`service-item ${selected === index ? "active" : ""}`}
+                onClick={() => setSelected(index)}
+              >
+                <span className="service-number">{bot.number}</span>
+                <span className="service-name">{bot.name}</span>
+                <span className="service-arrow"><ArrowUpRight size={19} /></span>
+              </button>
+            ))}
+          </div>
+
+          <div className="service-detail">
+            <AnimatePresence mode="wait">
+              <motion.div
+                key={activeBot.name}
+                initial={{ opacity: 0, x: 25 }}
+                animate={{ opacity: 1, x: 0 }}
+                exit={{ opacity: 0, x: -15 }}
+                transition={{ duration: 0.3 }}
+              >
+                <div className="detail-top">
+                  <span>{activeBot.category}</span>
+                  <span>{activeBot.number} / 07</span>
+                </div>
+
+                <div className="detail-title">{activeBot.name}</div>
+                <div className="detail-handle">{activeBot.handle}</div>
+                <p className="detail-description">{activeBot.description}</p>
+
+                <div className="detail-features">
+                  {activeBot.features.map((feature) => (
+                    <span key={feature}>{feature}</span>
+                  ))}
+                </div>
+
+                <a
+                  className="detail-button"
+                  href={activeBot.url}
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  OPEN TELEGRAM BOT <ArrowUpRight size={17} />
+                </a>
+              </motion.div>
+            </AnimatePresence>
+          </div>
+        </div>
+      </section>
+
+      {/* COMMUNITY */}
+      <section className="community-section" id="community">
+        <div className="community-background">
+          <div className="community-ring ring-a" />
+          <div className="community-ring ring-b" />
+        </div>
+
+        <Reveal>
+          <div className="section-eyebrow">03 / THE PEOPLE</div>
+          <div className="community-content">
+            <span className="community-overline">MORE THAN JUST SERVICES</span>
+            <h2>
+              THE NETWORK
+              <br />
+              IS <span>THE PEOPLE.</span>
+            </h2>
+            <p>
+              Connect with the VLR community. Explore services, get support
+              and become part of what comes next.
+            </p>
+            <a
+              className="community-button"
+              href={joinUrl}
+              target="_blank"
+              rel="noreferrer"
+            >
+              JOIN VLR COMMUNITY <ArrowUpRight size={18} />
+            </a>
+            {!COMMUNITY_URL && (
+              <small className="community-note">
+                Community link not configured yet — this currently opens VLR Help.
+              </small>
+            )}
+          </div>
+        </Reveal>
+      </section>
+
+      {/* PREMIUM */}
+      <section className="premium-section" id="premium">
+        <Reveal>
+          <div className="section-eyebrow">04 / ACCESS</div>
+          <div className="premium-layout">
+            <div>
+              <span className="premium-label"><Sparkles size={15} /> VLR PREMIUM</span>
+              <h2>
+                STEP INTO
+                <br />
+                <span>MORE.</span>
+              </h2>
+            </div>
+            <div className="premium-copy">
+              <p>
+                An elevated VLR experience. Premium membership information
+                and access details will be announced through official
+                community channels.
+              </p>
+              <a
+                href="https://t.me/vlrhelpbot"
+                target="_blank"
+                rel="noreferrer"
+                className="text-link"
+              >
+                ASK ABOUT PREMIUM <ArrowUpRight size={17} />
+              </a>
+            </div>
+          </div>
+        </Reveal>
+      </section>
+
+      {/* FAQ */}
+      <section className="faq-section" id="faq">
+        <Reveal>
+          <div className="section-eyebrow">05 / QUESTIONS</div>
+          <div className="faq-layout">
+            <h2>
+              GOOD TO
+              <br />
+              <span>KNOW.</span>
+            </h2>
+            <div className="faq-list">
+              {faqs.map((faq, index) => (
+                <div className="faq-item" key={faq.q}>
+                  <button
+                    className="faq-question"
+                    onClick={() => setOpenFaq(openFaq === index ? -1 : index)}
+                  >
+                    <span>{faq.q}</span>
+                    <ChevronDown
+                      className={openFaq === index ? "faq-chevron rotated" : "faq-chevron"}
+                      size={19}
+                    />
+                  </button>
+                  <AnimatePresence>
+                    {openFaq === index && (
+                      <motion.div
+                        className="faq-answer"
+                        initial={{ height: 0, opacity: 0 }}
+                        animate={{ height: "auto", opacity: 1 }}
+                        exit={{ height: 0, opacity: 0 }}
+                      >
+                        <p>{faq.a}</p>
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
+                </div>
+              ))}
+            </div>
+          </div>
+        </Reveal>
+      </section>
+
+      {/* FOOTER */}
+      <footer className="footer">
+        <div className="footer-main">
+          <div className="footer-brand">
+            <div className="footer-logo">VLR<span>.</span></div>
+            <p>ONE NETWORK. MULTIPLE POSSIBILITIES.</p>
+          </div>
+
+          <div className="footer-links">
+            <span>EXPLORE</span>
+            <a href="#about">About</a>
+            <a href="#services">Services</a>
+            <a href="#community">Community</a>
+            <a href="#premium">Premium</a>
+          </div>
+
+          <div className="footer-links">
+            <span>CONNECT</span>
+            <a href="https://t.me/vlrhelpbot" target="_blank" rel="noreferrer">VLR Help</a>
+            <a href="https://t.me/vlrescrowbot" target="_blank" rel="noreferrer">VLR Escrow</a>
+            <a href="https://t.me/vlrvotebot" target="_blank" rel="noreferrer">VLR Vote</a>
+          </div>
+        </div>
+
+        <div className="footer-bottom">
+          <span>© {new Date().getFullYear()} VLR NETWORK</span>
+          <span>BUILT TO CONNECT.</span>
+          <a href="#home">BACK TO TOP ↑</a>
+        </div>
+      </footer>
+    </main>
+  );
+}
+
+function ArrowDownIcon() {
+  return <ArrowRight size={17} className="arrow-down-icon" />;
+}
